@@ -5,13 +5,25 @@ const RAIZ = path.join(process.cwd(), 'plugins')
 
 function listarPlugins(dir = RAIZ, base = '', out = []) {
     let entradas = []
-    try { entradas = fs.readdirSync(dir, { withFileTypes: true }) } catch { return out }
+
+    try {
+        entradas = fs.readdirSync(dir, { withFileTypes: true })
+    } catch {
+        return out
+    }
+
     for (const e of entradas) {
         if (e.name.startsWith('.')) continue
+
         const rel = base ? `${base}/${e.name}` : e.name
-        if (e.isDirectory()) listarPlugins(path.join(dir, e.name), rel, out)
-        else if (e.name.endsWith('.js')) out.push(rel)
+
+        if (e.isDirectory()) {
+            listarPlugins(path.join(dir, e.name), rel, out)
+        } else if (e.name.endsWith('.js')) {
+            out.push(rel)
+        }
     }
+
     return out
 }
 
@@ -21,8 +33,8 @@ let handler = async (m, { conn }) => {
 
         const files = listarPlugins()
 
-        let response = `⚫ *Shadow Garden – Escaneo de Corrupción* ⚫\n\n`
-        response += `「 𝘌𝘭 𝘚𝘰𝘮𝘣𝘳𝘢 𝘚𝘶𝘱𝘳𝘦𝘮𝘰 𝘪𝘯𝘪𝘤𝘪𝘢 𝘦𝘭 𝘢𝘯𝘢́𝘭𝘪𝘴𝘪𝘴 」\n\n`
+        let response = `୨ৎ *JENNIE'S WORLD • ANÁLISIS DE PLUGINS*\n\n`
+        response += `Iniciando el análisis de los archivos del sistema...\n\n`
         response += `📂 *Plugins detectados:* ${files.length}\n`
         response += `━━━━━━━━━━━━━━━━━━━\n\n`
 
@@ -36,26 +48,26 @@ let handler = async (m, { conn }) => {
                 hasErrors = true
                 errorCount++
 
-                const stackLines = error.stack.split('\n')
-                const errorLineMatch = stackLines[0].match(/:(\d+):\d+/)
-                const errorLine = errorLineMatch ? errorLineMatch[1] : 'Desconocido'
+                const stackLines = String(error.stack || '').split('\n')
+                const errorLineMatch = stackLines[0]?.match(/:(\d+):\d+/)
+                const errorLine = errorLineMatch ? errorLineMatch[1] : 'Desconocida'
 
-                response += `⚠️ *Corrupción detectada*\n`
+                response += `⚠️ *Error detectado*\n`
                 response += `📁 Archivo: *${file}*\n`
-                response += `🩸 Motivo: *${error.message}*\n`
+                response += `📝 Motivo: *${error.message || error}*\n`
                 response += `📍 Línea: *${errorLine}*\n`
                 response += `━━━━━━━━━━━━━━━━━━━\n\n`
             }
         }
 
         if (!hasErrors) {
-            response += `✨ *Todos los archivos están limpios.*\n`
-            response += `⚫ La Sombra no detecta corrupción en el sistema.\n`
+            response += `✨ *Análisis completado.*\n`
+            response += `୨ৎ No se detectaron errores de carga en los plugins.\n`
         } else {
-            response += `🔥 *Resumen de corrupción detectada*\n`
-            response += `❌ Errores totales: *${errorCount}*\n`
+            response += `⚠️ *Resumen del análisis*\n`
+            response += `❌ Errores detectados: *${errorCount}*\n`
             response += `📂 Archivos analizados: *${files.length}*\n`
-            response += `⚫ La Sombra exige corregir los archivos marcados.\n`
+            response += `୨ৎ Revisa los archivos señalados.\n`
         }
 
         await m.reply(response)
@@ -64,7 +76,7 @@ let handler = async (m, { conn }) => {
     } catch (err) {
         await m.react('💀')
         await m.reply(
-            `💀 *La Sombra detectó un fallo interno*\n\n` +
+            `୨ৎ *JENNIE'S WORLD • ERROR INTERNO*\n\n` +
             `📝 Error: *${err.message}*`
         )
     }
